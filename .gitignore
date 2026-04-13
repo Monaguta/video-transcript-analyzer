@@ -1,0 +1,90 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# API keys and secrets
+*.key
+*.secret
+*credentials.json
+*secrets.json
+
+# OpenAI API keys (sk- pattern)
+*_analysis.json
+*_report.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+
+# Video files (large, should not be in git)
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Downloaded content
+downloads/
+output/
+
+# Test results
+test-results/
+*.test.json
+benchmark.json
+grading.json
+
+# Workspace
+workspace/
+iteration-*/
+
+# Feedback files
+feedback.json
+
+# Node modules (if any)
+node_modules/
+
+# Package files (if using npm/yarn)
+package-lock.json
+yarn.lock

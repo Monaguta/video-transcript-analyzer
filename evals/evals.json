@@ -1,0 +1,183 @@
+{
+  "skill_name": "video-transcript-analyzer",
+  "evals": [
+    {
+      "id": 1,
+      "name": "mode-3-full-analysis",
+      "prompt": "分析这个Instagram视频的内容和爆点：https://www.instagram.com/p/DW6TUFwycas/",
+      "expected_output": "Should download the video, transcribe the audio, translate to Chinese, and provide full analysis including viral factors, target audience, and actionable insights. Output should include both JSON data and Markdown report saved to filesystem.",
+      "mode": "mode-3",
+      "platform": "instagram",
+      "assertions": [
+        {
+          "name": "downloads_video",
+          "check": "Video file should be downloaded and saved",
+          "type": "file_exists"
+        },
+        {
+          "name": "transcribes_audio",
+          "check": "Audio should be transcribed with detected language",
+          "type": "json_field_exists",
+          "field": "transcript.language_detected"
+        },
+        {
+          "name": "translates_to_chinese",
+          "check": "Chinese translation should be provided",
+          "type": "json_field_exists",
+          "field": "transcript.chinese"
+        },
+        {
+          "name": "provides_analysis",
+          "check": "Content analysis should include viral_factors, insights, and target_audience",
+          "type": "json_field_exists",
+          "field": "analysis"
+        },
+        {
+          "name": "saves_json_output",
+          "check": "Results should be saved as JSON file",
+          "type": "file_extension",
+          "extension": ".json"
+        },
+        {
+          "name": "saves_markdown_report",
+          "check": "Human-readable Markdown report should be generated",
+          "type": "file_extension",
+          "extension": ".md"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "mode-2-transcript-translation",
+      "prompt": "帮我转录并翻译这个TikTok视频，只要字幕不要分析：https://www.tiktok.com/@user/video/123456789",
+      "expected_output": "Should download video, transcribe audio, and provide Chinese and English translations. No deep analysis should be performed. Faster and cheaper than Mode 3.",
+      "mode": "mode-2",
+      "platform": "tiktok",
+      "assertions": [
+        {
+          "name": "downloads_video",
+          "check": "Video file should be downloaded",
+          "type": "file_exists"
+        },
+        {
+          "name": "transcribes_audio",
+          "check": "Audio transcription should be provided",
+          "type": "json_field_exists",
+          "field": "transcript.original"
+        },
+        {
+          "name": "provides_chinese_translation",
+          "check": "Chinese translation should be included",
+          "type": "json_field_exists",
+          "field": "transcript.chinese"
+        },
+        {
+          "name": "provides_english_translation",
+          "check": "English translation should be included",
+          "type": "json_field_exists",
+          "field": "transcript.english"
+        },
+        {
+          "name": "no_deep_analysis",
+          "check": "Should not include detailed viral factors or insights analysis",
+          "type": "json_field_missing",
+          "field": "analysis.viral_factors"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "mode-1-transcript-only",
+      "prompt": "Only transcribe this Instagram Reel, no translation or analysis: https://www.instagram.com/reels/ABC123/",
+      "expected_output": "Should download video and provide original transcript only. No API calls to OpenAI. Fastest and free option.",
+      "mode": "mode-1",
+      "platform": "instagram",
+      "assertions": [
+        {
+          "name": "downloads_video",
+          "check": "Video file should be downloaded",
+          "type": "file_exists"
+        },
+        {
+          "name": "provides_original_transcript",
+          "check": "Original language transcript should be provided",
+          "type": "json_field_exists",
+          "field": "transcript.original"
+        },
+        {
+          "name": "detects_language",
+          "check": "Language should be auto-detected",
+          "type": "json_field_exists",
+          "field": "transcript.language_detected"
+        },
+        {
+          "name": "no_translation",
+          "check": "Should not include translations",
+          "type": "json_field_missing",
+          "field": "transcript.chinese"
+        },
+        {
+          "name": "no_analysis",
+          "check": "Should not include any analysis",
+          "type": "json_field_missing",
+          "field": "analysis"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "batch-processing",
+      "prompt": "批量分析这些Instagram视频，只要转录：https://www.instagram.com/p/ABC123/ https://www.instagram.com/p/DEF456/ https://www.instagram.com/p/GHI789/",
+      "expected_output": "Should process multiple URLs in parallel, downloading and transcribing each video. Should provide progress updates and save individual results for each video.",
+      "mode": "mode-1",
+      "platform": "instagram",
+      "assertions": [
+        {
+          "name": "processes_multiple_videos",
+          "check": "Should download and process all 3 videos",
+          "type": "file_count",
+          "min_count": 3
+        },
+        {
+          "name": "provides_progress_updates",
+          "check": "Should show which video is currently being processed",
+          "type": "output_contains",
+          "text": "正在处理"
+        },
+        {
+          "name": "saves_individual_results",
+          "check": "Each video should have its own result file",
+          "type": "file_count",
+          "min_count": 3
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "error-handling-private-video",
+      "prompt": "Analyze this TikTok video: https://www.tiktok.com/@privateuser/video/000000000",
+      "expected_output": "Should gracefully handle download failure (private video error), skip the video, and provide clear error message without crashing.",
+      "mode": "mode-3",
+      "platform": "tiktok",
+      "assertions": [
+        {
+          "name": "handles_download_error",
+          "check": "Should not crash on download failure",
+          "type": "process_completes"
+        },
+        {
+          "name": "provides_error_message",
+          "check": "Should show clear error message about private/deleted video",
+          "type": "output_contains",
+          "text": "错误"
+        },
+        {
+          "name": "logs_error",
+          "check": "Error should be logged for debugging",
+          "type": "json_field_exists",
+          "field": "error"
+        }
+      ]
+    }
+  ]
+}
